@@ -46,7 +46,7 @@ npx eslint app.js
 
 ## Что поправлено позже
 
-В 2026 году с помощью Claude Code:
+В 2026 году:
 
 - вместо бесконечной загрузки при недоступном API показываются демо-данные;
 - стрелки галереи листают по одной фотографии;
@@ -59,4 +59,4 @@ npx eslint app.js
 
 ## English
 
-A responsive single-product card in vanilla HTML/CSS/JS (February 2023): photo gallery, quantity selector, cart counter. The product API it was written against returned 404 in November 2026, so the page now falls back to clearly synthetic demo data. No build step; serve the folder statically. The cart is not persisted and there is no checkout. Fixes and this README were added in 2026 with Claude Code; the original state is tagged `original`.
+A responsive single-product card in vanilla HTML/CSS/JS (February 2023): photo gallery, quantity selector, cart counter. The product API it was written against returned 404 in November 2026, so the page now falls back to clearly synthetic demo data. No build step; serve the folder statically. The cart is not persisted and there is no checkout. Fixes and this README were added in 2026; the original state is tagged `original`.
