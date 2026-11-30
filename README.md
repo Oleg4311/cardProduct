@@ -2,7 +2,7 @@
 
 Адаптивная страница одного товара на чистом HTML, CSS и JavaScript: галерея фотографий, выбор количества и счётчик корзины. Сделана 3–8 февраля 2023 года (по датам коммитов), автор: Олег ([Oleg4311](https://github.com/Oleg4311)), full-stack разработчик.
 
-**Демо (GitHub Pages):** https://oleg4311.github.io/cardProduct/
+**Демо (GitHub Pages):** https://oleg4311.github.io/product-card/
 
 ![Карточка товара с демонстрационными данными](docs/screenshot.png)
 

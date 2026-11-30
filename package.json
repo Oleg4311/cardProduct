@@ -8,15 +8,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Oleg4311/cardProduct.git"
+    "url": "git+https://github.com/Oleg4311/product-card.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/Oleg4311/cardProduct/issues"
+    "url": "https://github.com/Oleg4311/product-card/issues"
   },
-  "homepage": "https://github.com/Oleg4311/cardProduct#readme",
+  "homepage": "https://github.com/Oleg4311/product-card#readme",
   "devDependencies": {
     "eslint": "^8.33.0",
     "eslint-config-airbnb-base": "^15.0.0",
