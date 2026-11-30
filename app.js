@@ -12,6 +12,21 @@ const selected = document.querySelector('.quantity_inner');
 const next = document.querySelector('.btn_next');
 const previous = document.querySelector('.btn_prev');
 
+// Подставляются, если API товара недоступен.
+const demoProduct = {
+  title: 'Демонстрационный товар',
+  descr: 'API товара недоступен, поэтому показаны вымышленные демонстрационные данные.',
+  priceold: '120',
+  price: '99',
+  quantity: '3',
+  images: JSON.stringify([1, 2, 3].map((n) => ({ img: `./demo/photo-${n}.svg` }))),
+};
+
+let imageUrls = [];
+let currentImage = 0;
+let stock = 0;
+let inCart = 0;
+
 function blockSelector() {
   label.innerHTML = 'Товара нет в наличии!';
   allBtns.classList.add('disabled');
@@ -19,20 +34,29 @@ function blockSelector() {
   button.classList.add('disabledBtn');
 }
 
-const createImageGallery = (product) => {
-  const getUrls = JSON.parse(product.images);
-  let output = '';
-  imageGallery.innerHTML = `<img src="${getUrls[0].img}" class="animate-entrance image--gallery" alt="${getUrls[0]}">`;
+const updateArrows = () => {
+  previous.style.visibility = currentImage > 0 ? 'visible' : 'hidden';
+  next.style.visibility = currentImage < imageUrls.length - 1 ? 'visible' : 'hidden';
+};
+
+const showImage = (index) => {
+  currentImage = index;
+  imageGallery.innerHTML = `<img src="${imageUrls[index]}" class="animate-entrance image--gallery" alt="Фото товара ${index + 1}">`;
+  const image = imageGallery.children[0];
   setTimeout(() => {
-    imageGallery.children[0].classList.remove('animate-entrance');
-  }, 500);
-  getUrls.forEach((urls) => {
-    output += `<img src="${urls.img}" alt="url" class="image__item" />`;
-  });
-  const arrUrls = [];
-  getUrls.map((urls) => arrUrls.push(urls.img));
-  imageContainer.innerHTML = output;
-  if (+product.quantity === 0) {
+    image.classList.remove('animate-entrance');
+  }, 800);
+  updateArrows();
+};
+
+const createImageGallery = (product) => {
+  imageUrls = JSON.parse(product.images).map((urls) => urls.img);
+  stock = Number(product.quantity) || 0;
+  showImage(0);
+  imageContainer.innerHTML = imageUrls
+    .map((url) => `<img src="${url}" alt="url" class="image__item" />`)
+    .join('');
+  if (stock === 0) {
     blockSelector();
   }
   allInfo.insertAdjacentHTML('afterbegin', `<div class="productInfo">
@@ -42,12 +66,6 @@ const createImageGallery = (product) => {
     </p>
     <strike>${product.priceold} $</strike> 
     ${product.price} $
-    <p class='thisQuantity'>
-    ${product.quantity}
-    </p> 
-    <p class='thisUrls'>
-    ${arrUrls}
-    </p>    
   </div>
 `);
 };
@@ -56,15 +74,13 @@ const showImages = () => {
   if (imageContainer.children.length === 0) imageContainer.innerHTML = loading;
   fetch('https://store.tildacdn.com/api/tgetproduct/')
     .then((res) => {
-      res.json().then((product) => {
-        createImageGallery(product);
-        if (+product.quantity === 0) {
-          label.innerHTML = 'Товара нет в наличии!';
-        }
-      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
     })
+    .then(createImageGallery)
     .catch((e) => {
       console.log(e);
+      createImageGallery(demoProduct);
     });
 };
 
@@ -72,15 +88,14 @@ document.addEventListener('DOMContentLoaded', showImages);
 
 document.addEventListener('click', (e) => {
   e.preventDefault();
-  const thisQuantity = document.querySelector('.thisQuantity');
-  const objUrls = document.querySelector('.thisUrls');
-  const str = objUrls.textContent;
-  const result = str.replace(/\s+/g, '').split(',');
+  // Пока товар не загружен, кнопки ничего не делают.
+  if (imageUrls.length === 0) return;
+  const available = stock - inCart;
   if (e.target === plus) {
-    if (+input.value < +thisQuantity.textContent) {
+    if (+input.value < available) {
       input.value = +input.value + 1;
     }
-    if (+input.value === +thisQuantity.textContent) {
+    if (+input.value === available) {
       label.innerHTML = 'В наличии больше нет!';
     }
   }
@@ -90,51 +105,23 @@ document.addEventListener('click', (e) => {
       input.value = +input.value - 1;
     }
   }
-  if (e.target === button) {
-    if (+input.value === +thisQuantity.textContent) {
+  if (e.target === button && +input.value > 0) {
+    inCart += +input.value;
+    if (inCart >= stock) {
       blockSelector();
+    } else {
+      label.innerHTML = '';
     }
-    document.querySelector('.item-count').innerHTML = `${input.value}`;
+    document.querySelector('.item-count').textContent = inCart;
     input.value = 0;
   }
-  if (e.target.parentNode === imageContainer) {
-    const image = imageGallery.children[0];
-    previous.style.display = 'block';
-    next.style.display = 'block';
-    if (e.target.src) {
-      image.classList.add('animate-entrance');
-      image.src = e.target.src;
-      setTimeout(() => {
-        image.classList.remove('animate-entrance');
-      }, 800);
-    }
+  if (e.target.parentNode === imageContainer && e.target.src) {
+    showImage(Array.from(imageContainer.children).indexOf(e.target));
   }
-  if (e.target === next) {
-    for (let i = 0; i < result.length; i++) {
-      if (i === 0) {
-        previous.style.display = 'block';
-      }
-      if (i < result.length) {
-        i++;
-        imageGallery.innerHTML = `<img src="${result[i]}" class="animate-entrance image--gallery" alt="${result[i]}">`;
-      }
-      if (i === result.length - 1) {
-        next.style.display = 'none';
-      }
-    }
+  if (e.target === next && currentImage < imageUrls.length - 1) {
+    showImage(currentImage + 1);
   }
-  if (e.target === previous) {
-    for (let i = result.length - 1; i > 0; i--) {
-      if (i === result.length - 1) {
-        next.style.display = 'block';
-      }
-      if (i > 0) {
-        i--;
-        imageGallery.innerHTML = `<img src="${result[i]}" class="animate-entrance image--gallery" alt="${result[i]}">`;
-      }
-      if (i === 0) {
-        previous.style.display = 'none';
-      }
-    }
+  if (e.target === previous && currentImage > 0) {
+    showImage(currentImage - 1);
   }
 }, false);
